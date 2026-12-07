@@ -1,73 +1,104 @@
 # 🤖 Advanced Machine Learning & Reinforcement Learning Suite
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Notebook](https://img.shields.io/badge/notebook-executes%20end%20to%20end-brightgreen.svg)](#running-it)
+[![Libraries](https://img.shields.io/badge/Libraries-scikit--learn%20%7C%20NumPy%20%7C%20pandas-orange.svg)](https://scikit-learn.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Framework](https://img.shields.io/badge/Libraries-Scikit--Learn%20%7C%20PyTorch%20%7C%20Gymnasium-orange.svg)](https://gymnasium.farama.org/)
 
-An end-to-end repository implementing rigorous supervised benchmarking pipelines and reinforcement learning architectures (tabular and deep variants), built as part of the advanced Machine Learning curriculum at **Faculty of Engineering – New Ismailia National University (NINU)**.
+Three parts of the Advanced Machine Learning course (ELE 365) in one executable notebook: a
+supervised churn benchmark, tabular Q-learning on a slippery gridworld, and a Deep
+Q-Network — all with the numbers measured, not asserted.
 
----
-
-## 📌 Project Overview & Structure
-
-The repository tackles three fundamental machine learning domains:
-1. **Supervised Customer Churn Classification (`telecom_churn.csv`)**:
-   - Production-grade scikit-learn `Pipeline` and `ColumnTransformer` (scaling continuous attributes and one-hot encoding categoricals).
-   - Class-weight penalization to address data imbalance.
-   - Comprehensive model benchmark:
-     - Regularized Logistic Regression (L1/L2 penalties)
-     - Random Forest Ensembles (bagging & feature subsampling)
-     - Histogram-based Gradient Boosting Trees (LightGBM equivalent)
-     - Multi-Layer Perceptron (MLP) Neural Network
-   - Evaluation metrics: ROC-AUC, Precision, Recall, and F1-Score.
-
-2. **Tabular Reinforcement Learning (`FrozenLake-v2`)**:
-   - Finite Markov Decision Process (MDP) modeling: $(S, A, P, R, \gamma)$.
-   - Temporal-Difference learning via the Bellman Optimality Equation:
-     $$Q(s, a) \leftarrow Q(s, a) + \alpha \left[ r + \gamma \max_{a'} Q(s', a') - Q(s, a) \right]$$
-   - Adaptive $\epsilon$-greedy exploration with exponential decay.
-
-3. **Deep Reinforcement Learning (Deep Q-Network / DQN)**:
-   - Overcoming state space curse of dimensionality with parameterized neural function approximators $Q(s, a; \theta)$.
-   - Experience Replay Buffer $D$ storing $(s, a, r, s', d)$ transitions to remove temporal sample correlation.
-   - Separate quasi-static Target Network $\theta^-$ updated periodically to eliminate moving target divergence.
+Faculty of Engineering, New Ismailia National University (NINU) — **Ammar Abdelfattah & Project Team**.
 
 ---
 
-## 📁 Repository Structure
-
-```text
-├── Advanced_Machine_Learning_Project.ipynb  # Full reproducible Jupyter Notebook
-├── Documentation.md                        # Theoretical analysis & mathematical proofs
-├── telecom_churn.csv                       # Benchmark dataset
-├── requirements.txt                        # Dependency specifications
-└── README.md                               # Project documentation
-```
-
----
-
-## 🚀 Quickstart & Installation
+## Running it
 
 ```bash
-# Clone the repository
-git clone https://github.com/marbdalftah72-spec/ML-task.git
-cd ML-task
-
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
+git clone https://github.com/marbdalftah72-spec/Advanced-Machine-Learning-Suite.git
+cd Advanced-Machine-Learning-Suite
 pip install -r requirements.txt
-
-# Launch Jupyter Notebook
 jupyter notebook Advanced_Machine_Learning_Project.ipynb
+
+# or run it headless and check the outputs:
+jupyter nbconvert --to notebook --execute --inplace Advanced_Machine_Learning_Project.ipynb
 ```
 
----
+The notebook in this repository is committed **with its outputs**, from a full run on
+Python 3.10 with scikit-learn 1.7.2. It takes about 15 seconds on a laptop CPU.
 
-## 👨‍💻 Author & Attribution
+## Part I — Customer churn benchmark (`telecom_churn.csv`, 3333 rows)
 
-- **Ammar Abdelfattah & Project Team**
-- Department of Computer / Systems Engineering, Faculty of Engineering
-- **New Ismailia National University (NINU)**
+A `ColumnTransformer` scales the numeric columns and one-hot encodes the categorical ones,
+the split is stratified 75/25, and four classifiers are compared with class weighting for
+the minority (churn) class. Measured on the held-out 834-row test split:
+
+| Model | ROC-AUC | Precision (churn) | Recall (churn) | F1 (churn) |
+|---|---:|---:|---:|---:|
+| Logistic Regression (L2) | 0.7959 | 0.336 | 0.702 | 0.455 |
+| Random Forest | 0.8870 | 0.760 | 0.653 | 0.702 |
+| **Hist Gradient Boosting** | **0.9040** | **0.892** | **0.752** | **0.816** |
+| Multi-Layer Perceptron (MLP) | 0.8628 | 0.657 | 0.554 | 0.601 |
+
+Gradient boosting wins on every metric. Logistic regression is the odd one out: class
+weighting pushes its recall to 0.702 at a precision of 0.336, so it flags a lot of false
+positives — a useful reminder that a balanced-class model is not automatically a good one.
+
+## Part II — Tabular Q-learning on FrozenLake
+
+A 4×4 gridworld with a `FrozenLakeSimulator` that implements the slippery stochastic
+transitions directly, Q-learning with the Bellman update
+`Q(s,a) ← Q(s,a) + α[r + γ max Q(s',a') − Q(s,a)]` and ε-greedy exploration with decay,
+trained for 4000 episodes.
+
+**Greedy policy success rate over 1000 evaluation episodes: 0.785** on the slippery lake.
+
+The learned Q-table is printed by the notebook. The rows for the four hole states stay at
+zero, which is correct: those states are terminal and never bootstrapped from.
+
+## Part III — Deep Q-Network
+
+A linear Q-function over one-hot states, trained with an experience-replay buffer and a
+periodically synced target network, for 1200 episodes on the deterministic version of the
+grid.
+
+**Greedy success rate over 1000 evaluation episodes: 1.000.**
+
+Read that honestly: the DQN is evaluated on the **deterministic** grid, where the optimal
+path is a fixed sequence and a linear function over one-hot states can represent it
+exactly. It is not evidence that the DQN beats Q-learning on the hard (slippery) version —
+the two agents were not evaluated on the same environment. The notebook says which
+environment each number comes from.
+
+## What was broken and is now fixed
+
+The notebook as committed earlier did not execute. Two real bugs were fixed to make this
+run reproducible:
+
+1. Three `print("` calls had a raw newline inside the string literal, which is a
+   `SyntaxError` in Python — the notebook could not run at all.
+2. The preprocessing one-hot encoded the `phone number` column, a per-customer identifier
+   with thousands of unique values. On the test split `OneHotEncoder` raised
+   `ValueError: Found unknown categories`. The column is now dropped as an identifier and
+   the encoder is set to `handle_unknown="ignore"`.
+
+## Repository structure
+
+```text
+├── Advanced_Machine_Learning_Project.ipynb  # the whole project, executed with outputs
+├── Documentation.md                         # theory: MDP formulation, Bellman, DQN components
+├── telecom_churn.csv                        # 3333-row churn dataset
+├── requirements.txt
+└── README.md
+```
+
+## Reference
+
+- Mnih et al. (2015), *Human-level control through deep reinforcement learning* — replay
+  buffer and target network.
+- Sutton & Barto, *Reinforcement Learning: An Introduction* — temporal-difference learning.
+
+## License
+
+MIT.
