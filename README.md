@@ -13,6 +13,12 @@ Faculty of Engineering, New Ismailia National University (NINU) — **Ammar Abde
 
 ---
 
+## Contents
+
+- [Running it](#running-it) · [Part I — churn benchmark](#part-i--customer-churn-benchmark-telecom_churncsv-3333-rows) · [Part II — Q-learning](#part-ii--tabular-q-learning-on-frozenlake) · [Part III — DQN](#part-iii--deep-q-network) · [What was broken and is now fixed](#what-was-broken-and-is-now-fixed)
+
+> **Headline results (measured, held-out):** Hist Gradient Boosting wins the churn benchmark (**ROC-AUC 0.9040**, F1 0.816); tabular Q-learning reaches **0.785** greedy success on slippery FrozenLake; the DQN reaches **1.000 on the deterministic grid** — a different, easier environment, as Part III states plainly.
+
 ## Running it
 
 ```bash
@@ -92,6 +98,18 @@ run reproducible:
 ├── requirements.txt
 └── README.md
 ```
+
+## Limitations
+
+- One churn dataset and one gridworld: the point is a reproducible, honestly-measured course suite, not a state-of-the-art claim.
+- Part II and Part III are evaluated on different environments (slippery vs deterministic), so their success rates must not be compared head-to-head.
+- The DQN uses a linear Q-function over one-hot states; it demonstrates replay + target-network mechanics, not deep function approximation at scale. For hand-written DQN/PPO on a control problem, see [inventory-optimization-rl](https://github.com/marbdalftah72-spec/inventory-optimization-rl).
+
+## Related work
+
+- [inventory-optimization-rl](https://github.com/marbdalftah72-spec/inventory-optimization-rl) — Q-learning / DQN / PPO from scratch in NumPy
+- [Neural-Network](https://github.com/marbdalftah72-spec/Neural-Network) — crack-classification architecture benchmark
+- [portfolio](https://github.com/marbdalftah72-spec/portfolio) — full project showcase
 
 ## Reference
 
