@@ -120,3 +120,25 @@ run reproducible:
 ## License
 
 MIT.
+
+
+---
+
+## 📸 Project Snapshot
+
+<p align="center">
+  <a href="https://marbdalftah72-spec.github.io/portfolio/">
+    <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0f172a,50:1e3a8a,100:2563eb&height=180&section=header&text=Advanced%20ML%20Suite&fontSize=38&fontColor=ffffff&fontAlignY=38&desc=Python%20%7C%20Churn%20%7C%20Q-Learning%20%7C%20DQN&descAlignY=58&descSize=16" alt="Advanced ML Suite project cover" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/marbdalftah72-spec/Advanced-Machine-Learning-Suite">
+    <img src="https://github-readme-stats.vercel.app/api/pin/?username=marbdalftah72-spec&repo=Advanced-Machine-Learning-Suite&theme=tokyonight&hide_border=true" alt="Advanced ML Suite repository card" />
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://marbdalftah72-spec.github.io/portfolio/">🌐 Portfolio</a> ·
+  <a href="https://github.com/marbdalftah72-spec">🐙 GitHub Profile</a>
+</p>
